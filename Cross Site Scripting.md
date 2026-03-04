@@ -1,15 +1,30 @@
-Reported by: KAREN EL HELAYEL 
-Date: 3/4/2026
-Vulnerability: DOM based XSS Prevention
-Overview: DOM-Based Cross-Site Scripting (DOM XSS) is a way for an attacker to inject untrusted Javascript or HTML input into input fields .
-Severity: High
-#Code before fixing the vulnerabilty:
+# Vulnerability Report: DOM-Based XSS Prevention
+
+**Reported by:** KAREN EL HELAYEL  
+**Date:** 03/04/2026  
+**Vulnerability:** DOM-Based Cross-Site Scripting (XSS)  
+**Severity:** High  
+
+---
+
+## Overview
+
+DOM-Based Cross-Site Scripting (DOM XSS) is a way for the attacker to inject malicious and untrusted HTML or Javascript input through an input field.
+
+This vulnerability was studied using OWASP Juice Shop as a learning exercise. The main lesson was that all external inputs must be treated as untrusted.
+
+---
+
+## Code Before Fixing the Vulnerability
+
+```ts
 filterTable () {
     let queryParam: string = this.route.snapshot.queryParams.q
     if (queryParam) {
       queryParam = queryParam.trim()
       this.dataSource.filter = queryParam.toLowerCase()
       this.searchValue = this.sanitizer.bypassSecurityTrustHtml(queryParam)
+
       this.gridDataSource.subscribe((result: any) => {
         if (result.length === 0) {
           this.emptyState = true
@@ -22,16 +37,21 @@ filterTable () {
       this.searchValue = undefined
       this.emptyState = false
     }
-  }
-
-#Code after fixing the vulnerabilty:
-
+}
+      this.emptyState = false
+---
+## Code After Fixing the Vulnerability
+---
 filterTable () {
     let queryParam: string = this.route.snapshot.queryParams.q
+
     if (queryParam) {
       queryParam = queryParam.trim()
       this.dataSource.filter = queryParam.toLowerCase()
-       this.searchValue = queryParam 
+
+      // Treat input as untrusted
+      this.searchValue = queryParam
+
       this.gridDataSource.subscribe((result: any) => {
         if (result.length === 0) {
           this.emptyState = true
@@ -44,5 +64,4 @@ filterTable () {
       this.searchValue = undefined
       this.emptyState = false
     }
-  }
-  I removed line 12 of the initial code and replaced it with line 34 because the input was initially trusted which imposed a vulnerability. We must always treat inputs as untrusted.
+}
